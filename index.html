@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="今天吃什么">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#8f2f24">
+  <title>今天吃什么</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Georgia", "Times New Roman", "Microsoft YaHei", serif;
+      background:
+        repeating-linear-gradient(0deg, rgba(61, 45, 31, 0.04), rgba(61, 45, 31, 0.04) 1px, transparent 1px, transparent 7px),
+        linear-gradient(135deg, #f4ead2 0%, #e8d6ad 46%, #d7e0cf 100%);
+      color: #2b2118;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 640px;
+      margin: 40px auto;
+      padding: 28px;
+      background: #fff7df;
+      border: 3px double #6f4e37;
+      border-radius: 4px;
+      box-shadow: 0 10px 0 #8f2f24, 0 20px 34px rgba(43, 33, 24, 0.28);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 22px;
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 34px;
+      font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif;
+      color: #fff7df;
+      background: #8f2f24;
+      border: 2px solid #2f5d50;
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 2px #f1c96b;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #5a2d23;
+    }
+
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      font-size: 16px;
+      line-height: 1.5;
+      font-family: "Microsoft YaHei", sans-serif;
+      color: #2b2118;
+      background: #fffaf0;
+      border: 2px solid #6f4e37;
+      border-radius: 4px;
+      box-shadow: inset 0 2px 8px rgba(111, 78, 55, 0.18);
+      resize: vertical;
+      -webkit-appearance: none;
+    }
+
+    textarea:focus {
+      outline: 3px solid rgba(241, 201, 107, 0.75);
+    }
+
+    .option-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .option-tag {
+      padding: 8px 12px;
+      font-size: 15px;
+      color: #5a2d23;
+      background: #f7e4ad;
+      border: 1px solid #9c6b35;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 rgba(111, 78, 55, 0.28);
+    }
+
+    .option-tag.active {
+      background: #2f5d50;
+      border-color: #173f36;
+      color: #fff7df;
+      font-weight: bold;
+      transform: translateY(-2px);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      font-size: 16px;
+      font-family: "Microsoft YaHei", sans-serif;
+      cursor: pointer;
+      border: 2px solid #4b2e21;
+      border-radius: 4px;
+      background: #2f5d50;
+      color: #fff7df;
+      box-shadow: 0 4px 0 #4b2e21;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover {
+      background: #244d42;
+    }
+
+    button.secondary {
+      background: #f1c96b;
+      color: #3a2a1d;
+    }
+
+    button.secondary:hover {
+      background: #dfb858;
+    }
+
+    button.danger {
+      background: #8f2f24;
+    }
+
+    button.danger:hover {
+      background: #73251d;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .result-box {
+      margin-top: 22px;
+      padding: 18px;
+      background: #f8eec9;
+      border: 2px dashed #8f2f24;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .result-box p {
+      margin: 0 0 8px;
+    }
+
+    #resultText {
+      font-size: 28px;
+      color: #8f2f24;
+      font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif;
+    }
+
+    .history-box {
+      margin-top: 22px;
+      padding: 16px;
+      background: #fffaf0;
+      border: 2px solid #6f4e37;
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 2px rgba(241, 201, 107, 0.45);
+    }
+
+    .history-box h2 {
+      margin: 0;
+      font-size: 20px;
+      font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif;
+      color: #8f2f24;
+    }
+
+    .history-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #9c6b35;
+    }
+
+    .history-clear {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #f1c96b;
+      color: #3a2a1d;
+      box-shadow: 0 3px 0 #4b2e21;
+    }
+
+    .history-clear:hover {
+      background: #dfb858;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 10px;
+      font-size: 15px;
+      background: #f8eec9;
+      border: 1px solid #d5a84d;
+      border-radius: 4px;
+    }
+
+    .history-time {
+      color: #6f4e37;
+      white-space: nowrap;
+    }
+
+    .history-result {
+      color: #2f5d50;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .empty-history {
+      margin: 0;
+      color: #7a6650;
+      font-size: 15px;
+    }
+
+    .error-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #fff7df;
+      background: #8f2f24;
+      border: 2px solid #4b2e21;
+      border-radius: 4px;
+    }
+
+    .celebration {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .celebration.show {
+      display: flex;
+    }
+
+    #fireworksCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .celebration-text {
+      position: relative;
+      padding: 0 18px;
+      font-size: 72px;
+      font-size: clamp(54px, 12vw, 108px);
+      font-weight: bold;
+      font-family: "STKaiti", "KaiTi", "Microsoft YaHei", serif;
+      color: #ffffff;
+      text-align: center;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 22px rgba(250, 204, 21, 0.95), 0 0 42px rgba(239, 68, 68, 0.9);
+      transform: scale(0.4);
+      animation: popIn 0.55s ease-out forwards, winnerPulse 1.1s ease-in-out 0.55s infinite;
+      max-width: 92vw;
+      word-break: keep-all;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+
+      70% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes winnerPulse {
+      0% {
+        transform: scale(1) rotate(-1deg);
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 22px rgba(250, 204, 21, 0.95), 0 0 42px rgba(239, 68, 68, 0.9);
+      }
+
+      50% {
+        transform: scale(1.08) rotate(1deg);
+        text-shadow: 0 0 12px rgba(255, 255, 255, 1), 0 0 34px rgba(250, 204, 21, 1), 0 0 60px rgba(239, 68, 68, 1);
+      }
+
+      100% {
+        transform: scale(1) rotate(-1deg);
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 22px rgba(250, 204, 21, 0.95), 0 0 42px rgba(239, 68, 68, 0.9);
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+
+      .container {
+        width: auto;
+        margin: 14px 12px 24px;
+        padding: 16px;
+        box-shadow: 0 7px 0 #8f2f24, 0 14px 24px rgba(43, 33, 24, 0.24);
+      }
+
+      h1 {
+        font-size: 28px;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+      }
+
+      label {
+        font-size: 15px;
+      }
+
+      textarea {
+        min-height: 150px;
+        padding: 12px;
+        font-size: 16px;
+      }
+
+      .option-tags {
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .option-tag {
+        padding: 7px 10px;
+        font-size: 14px;
+      }
+
+      .buttons {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      button {
+        min-height: 48px;
+        padding: 13px 12px;
+        font-size: 17px;
+      }
+
+      .result-box {
+        margin-top: 18px;
+        padding: 15px;
+      }
+
+      #resultText {
+        display: block;
+        font-size: 32px;
+        line-height: 1.2;
+      }
+
+      .history-box {
+        margin-top: 18px;
+        padding: 14px;
+      }
+
+      .history-title {
+        align-items: stretch;
+      }
+
+      .history-clear {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+
+      .history-item {
+        display: block;
+        padding: 10px;
+      }
+
+      .history-time {
+        display: block;
+        margin-bottom: 4px;
+        white-space: normal;
+        font-size: 13px;
+      }
+
+      .history-result {
+        display: block;
+        text-align: left;
+        font-size: 17px;
+      }
+
+      .celebration-text {
+        font-size: 56px;
+        font-size: clamp(48px, 17vw, 80px);
+        line-height: 1.15;
+        padding: 0 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>今天吃什么</h1>
+
+    <div id="errorBox" class="error-box">
+      页面刚才有一点小问题，但主要功能还可以继续用。请刷新页面再试一次。
+    </div>
+
+    <label for="optionsInput">今天的候选项：</label>
+    <textarea id="optionsInput" rows="8">牛羊肉米粉
+食其家
+廖记棒棒鸡
+百味鸡
+中餐
+超级碗</textarea>
+
+    <div id="optionTags" class="option-tags"></div>
+
+    <div class="buttons">
+      <button id="drawButton">开始抽签</button>
+      <button id="stopButton" class="danger" disabled>停止</button>
+      <button id="clearButton" class="secondary">清空</button>
+    </div>
+
+    <section class="result-box">
+      <p>今天吃：</p>
+      <strong id="resultText">等待抽签</strong>
+    </section>
+
+    <section class="history-box">
+      <div class="history-title">
+        <h2>吃过什么</h2>
+        <button id="clearHistoryButton" class="history-clear" type="button">清空历史</button>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+      <p id="emptyHistory" class="empty-history">还没有记录，点“停止”后会自动记录。</p>
+    </section>
+  </main>
+
+  <div id="celebration" class="celebration">
+    <canvas id="fireworksCanvas"></canvas>
+    <div id="celebrationText" class="celebration-text"></div>
+  </div>
+
+  <script>
+    (function () {
+      function startApp() {
+        try {
+          var optionsInput = document.getElementById("optionsInput");
+          var drawButton = document.getElementById("drawButton");
+          var stopButton = document.getElementById("stopButton");
+          var clearButton = document.getElementById("clearButton");
+          var resultText = document.getElementById("resultText");
+          var optionTags = document.getElementById("optionTags");
+          var historyList = document.getElementById("historyList");
+          var emptyHistory = document.getElementById("emptyHistory");
+          var clearHistoryButton = document.getElementById("clearHistoryButton");
+          var celebration = document.getElementById("celebration");
+          var celebrationText = document.getElementById("celebrationText");
+          var fireworksCanvas = document.getElementById("fireworksCanvas");
+          var errorBox = document.getElementById("errorBox");
+
+          if (!optionsInput || !drawButton || !stopButton || !clearButton || !resultText) {
+            showError("页面没有加载完整，请刷新后再试。");
+            return;
+          }
+
+          var userAgent = navigator.userAgent || "";
+          var isWechat = userAgent.toLowerCase().indexOf("micromessenger") !== -1;
+          var isMobile = /iphone|ipad|ipod|android/i.test(userAgent);
+          var fireworksContext = null;
+          var canUseFireworks = !isWechat && !isMobile && fireworksCanvas && fireworksCanvas.getContext;
+
+          if (canUseFireworks) {
+            try {
+              fireworksContext = fireworksCanvas.getContext("2d");
+              canUseFireworks = !!fireworksContext;
+            } catch (error) {
+              canUseFireworks = false;
+            }
+          }
+
+          var timer = null;
+          var fireworksTimer = null;
+          var celebrationTimeout = null;
+          var animationFrame = null;
+          var particles = [];
+          var drawHistory = loadHistory();
+
+          function showError(message) {
+            if (errorBox) {
+              errorBox.textContent = message || "页面遇到一点问题，请刷新后再试。";
+              errorBox.style.display = "block";
+            }
+          }
+
+          function safeGetStorage(key) {
+            try {
+              return window.localStorage.getItem(key);
+            } catch (error) {
+              return null;
+            }
+          }
+
+          function safeSetStorage(key, value) {
+            try {
+              window.localStorage.setItem(key, value);
+            } catch (error) {
+              showError("历史记录暂时保存不了，但抽签功能可以继续用。");
+            }
+          }
+
+          function safeRemoveStorage(key) {
+            try {
+              window.localStorage.removeItem(key);
+            } catch (error) {
+              showError("历史记录暂时清不掉，可以刷新后再试。");
+            }
+          }
+
+          function loadHistory() {
+            var savedHistory = safeGetStorage("foodDrawHistory");
+
+            if (!savedHistory) {
+              return [];
+            }
+
+            try {
+              var parsedHistory = JSON.parse(savedHistory);
+
+              if (Object.prototype.toString.call(parsedHistory) === "[object Array]") {
+                return parsedHistory;
+              }
+            } catch (error) {
+              safeRemoveStorage("foodDrawHistory");
+              showError("旧的历史记录格式异常，已自动重置。");
+            }
+
+            return [];
+          }
+
+          function saveHistory() {
+            safeSetStorage("foodDrawHistory", JSON.stringify(drawHistory));
+          }
+
+          function getOptions() {
+            return optionsInput.value
+              .split("\n")
+              .map(function (item) {
+                return item.trim();
+              })
+              .filter(function (item) {
+                return item !== "";
+              });
+          }
+
+          function makeDrawPool(options) {
+            var recentResults = drawHistory.slice(0, 3).map(function (item) {
+              return item.result;
+            });
+            var lastResult = drawHistory.length > 0 ? drawHistory[0].result : "";
+            var canAvoidLastResult = options.length > 1;
+            var pool = [];
+
+            options.forEach(function (option, index) {
+              if (canAvoidLastResult && option === lastResult) {
+                return;
+              }
+
+              var weight = recentResults.indexOf(option) === -1 ? 4 : 1;
+
+              for (var i = 0; i < weight; i++) {
+                pool.push({
+                  text: option,
+                  index: index
+                });
+              }
+            });
+
+            if (pool.length === 0) {
+              options.forEach(function (option, index) {
+                pool.push({
+                  text: option,
+                  index: index
+                });
+              });
+            }
+
+            return pool;
+          }
+
+          function showRandomOption(drawPool) {
+            var randomIndex = Math.floor(Math.random() * drawPool.length);
+            var selected = drawPool[randomIndex];
+
+            resultText.textContent = selected.text;
+            highlightOption(selected.index);
+          }
+
+          function renderOptionTags() {
+            var options = getOptions();
+            optionTags.innerHTML = "";
+
+            options.forEach(function (item) {
+              var tag = document.createElement("span");
+              tag.className = "option-tag";
+              tag.textContent = item;
+              optionTags.appendChild(tag);
+            });
+          }
+
+          function highlightOption(activeIndex) {
+            var tags = optionTags.querySelectorAll(".option-tag");
+
+            tags.forEach(function (tag, index) {
+              if (index === activeIndex) {
+                tag.classList.add("active");
+              } else {
+                tag.classList.remove("active");
+              }
+            });
+          }
+
+          function clearHighlight() {
+            var tags = optionTags.querySelectorAll(".option-tag");
+
+            tags.forEach(function (tag) {
+              tag.classList.remove("active");
+            });
+          }
+
+          function resizeCanvas() {
+            if (!canUseFireworks) {
+              return;
+            }
+
+            fireworksCanvas.width = window.innerWidth;
+            fireworksCanvas.height = window.innerHeight;
+          }
+
+          function createFirework() {
+            if (!canUseFireworks) {
+              return;
+            }
+
+            var colors = ["#facc15", "#fb7185", "#60a5fa", "#34d399", "#f97316", "#ffffff"];
+            var x = Math.random() * fireworksCanvas.width;
+            var y = Math.random() * fireworksCanvas.height * 0.65;
+
+            for (var i = 0; i < 42; i++) {
+              var angle = (Math.PI * 2 * i) / 42;
+              var speed = 2 + Math.random() * 4;
+
+              particles.push({
+                x: x,
+                y: y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 60,
+                color: colors[Math.floor(Math.random() * colors.length)]
+              });
+            }
+          }
+
+          function drawFireworks() {
+            if (!canUseFireworks) {
+              return;
+            }
+
+            fireworksContext.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+
+            particles.forEach(function (particle) {
+              particle.x += particle.vx;
+              particle.y += particle.vy;
+              particle.vy += 0.035;
+              particle.life -= 1;
+
+              fireworksContext.globalAlpha = Math.max(particle.life / 60, 0);
+              fireworksContext.fillStyle = particle.color;
+              fireworksContext.beginPath();
+              fireworksContext.arc(particle.x, particle.y, 3, 0, Math.PI * 2);
+              fireworksContext.fill();
+            });
+
+            fireworksContext.globalAlpha = 1;
+            particles = particles.filter(function (particle) {
+              return particle.life > 0;
+            });
+
+            animationFrame = window.requestAnimationFrame(drawFireworks);
+          }
+
+          function stopCelebration() {
+            celebration.classList.remove("show");
+            clearInterval(fireworksTimer);
+            clearTimeout(celebrationTimeout);
+
+            if (animationFrame) {
+              window.cancelAnimationFrame(animationFrame);
+            }
+
+            fireworksTimer = null;
+            celebrationTimeout = null;
+            animationFrame = null;
+            particles = [];
+
+            if (canUseFireworks) {
+              fireworksContext.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+            }
+          }
+
+          function showCelebration(text) {
+            stopCelebration();
+            celebrationText.textContent = text;
+            celebration.classList.add("show");
+
+            if (canUseFireworks) {
+              resizeCanvas();
+              createFirework();
+              fireworksTimer = setInterval(createFirework, 350);
+              drawFireworks();
+            }
+
+            celebrationTimeout = setTimeout(stopCelebration, 2200);
+          }
+
+          function formatDate(date) {
+            function padNumber(number) {
+              return number < 10 ? "0" + number : String(number);
+            }
+
+            var year = date.getFullYear();
+            var month = padNumber(date.getMonth() + 1);
+            var day = padNumber(date.getDate());
+            var hour = padNumber(date.getHours());
+            var minute = padNumber(date.getMinutes());
+
+            return year + "-" + month + "-" + day + " " + hour + ":" + minute;
+          }
+
+          function renderHistory() {
+            historyList.innerHTML = "";
+
+            if (drawHistory.length === 0) {
+              emptyHistory.style.display = "block";
+              return;
+            }
+
+            emptyHistory.style.display = "none";
+
+            drawHistory.forEach(function (item) {
+              var li = document.createElement("li");
+              var time = document.createElement("span");
+              var result = document.createElement("span");
+
+              li.className = "history-item";
+              time.className = "history-time";
+              result.className = "history-result";
+
+              time.textContent = item.date || "";
+              result.textContent = item.result || "";
+
+              li.appendChild(time);
+              li.appendChild(result);
+              historyList.appendChild(li);
+            });
+          }
+
+          function addHistory(result) {
+            drawHistory.unshift({
+              date: formatDate(new Date()),
+              result: result
+            });
+
+            drawHistory = drawHistory.slice(0, 20);
+            saveHistory();
+            renderHistory();
+          }
+
+          function clearHistory() {
+            drawHistory = [];
+            saveHistory();
+            renderHistory();
+          }
+
+          drawButton.addEventListener("click", function () {
+            var options = getOptions();
+            renderOptionTags();
+
+            if (options.length === 0) {
+              resultText.textContent = "请先输入选项";
+              return;
+            }
+
+            clearInterval(timer);
+            var drawPool = makeDrawPool(options);
+            showRandomOption(drawPool);
+
+            timer = setInterval(function () {
+              showRandomOption(drawPool);
+            }, 80);
+
+            drawButton.disabled = true;
+            stopButton.disabled = false;
+          });
+
+          stopButton.addEventListener("click", function () {
+            clearInterval(timer);
+            timer = null;
+
+            drawButton.disabled = false;
+            stopButton.disabled = true;
+            addHistory(resultText.textContent);
+            showCelebration(resultText.textContent);
+          });
+
+          clearButton.addEventListener("click", function () {
+            clearInterval(timer);
+            timer = null;
+            stopCelebration();
+
+            optionsInput.value = "";
+            resultText.textContent = "等待抽签";
+            renderOptionTags();
+            clearHighlight();
+            drawButton.disabled = false;
+            stopButton.disabled = true;
+            optionsInput.focus();
+          });
+
+          optionsInput.addEventListener("input", function () {
+            renderOptionTags();
+            clearHighlight();
+          });
+
+          clearHistoryButton.addEventListener("click", clearHistory);
+
+          renderOptionTags();
+          renderHistory();
+          window.addEventListener("resize", resizeCanvas);
+        } catch (error) {
+          var fallbackErrorBox = document.getElementById("errorBox");
+
+          if (fallbackErrorBox) {
+            fallbackErrorBox.textContent = "页面启动时遇到问题，请刷新后再试。";
+            fallbackErrorBox.style.display = "block";
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startApp);
+      } else {
+        startApp();
+      }
+    })();
+  </script>
+</body>
+</html>
